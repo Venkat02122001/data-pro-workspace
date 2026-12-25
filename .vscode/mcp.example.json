@@ -1,0 +1,24 @@
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "warehouse-token",
+      "description": "Warehouse access token (read-only role)",
+      "password": true
+    }
+  ],
+  "servers": {
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/"
+    },
+    "warehouse-readonly": {
+      "type": "stdio",
+      "command": "<mcp-server-command>",
+      "args": ["<args>"],
+      "env": {
+        "WAREHOUSE_TOKEN": "${input:warehouse-token}"
+      }
+    }
+  }
+}
