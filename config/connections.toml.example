@@ -1,0 +1,29 @@
+# Snowflake CLI / connector connections template.
+# Copy to secrets/connections.toml (gitignored) and fill in locally.
+# Point tools to it, e.g. SNOWFLAKE_HOME or the tool's --config-file / connections path option.
+# Prefer SSO (externalbrowser) or key-pair auth. Never commit real values.
+
+[sandbox]
+account = "<org-account>"
+user = "<user>"
+authenticator = "externalbrowser"
+role = "<READ_ONLY_ROLE>"
+warehouse = "<XS_WAREHOUSE>"
+database = "<DB>"
+schema = "<SCHEMA>"
+
+[dev]
+account = "<org-account>"
+user = "<user>"
+authenticator = "SNOWFLAKE_JWT"
+private_key_file = "<absolute-path-to>/secrets/rsa_key.p8"
+role = "<DEV_ROLE>"
+warehouse = "<DEV_WAREHOUSE>"
+database = "<DEV_DB>"
+
+[prod_readonly]
+account = "<org-account>"
+user = "<user>"
+authenticator = "externalbrowser"
+role = "<PROD_READ_ONLY_ROLE>"
+warehouse = "<XS_WAREHOUSE>"

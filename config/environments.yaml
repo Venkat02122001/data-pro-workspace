@@ -1,0 +1,46 @@
+# Environment registry. Agents read this BEFORE connecting anywhere.
+# Any environment NOT listed here is treated as production (no direct writes).
+# access: read_only | dev_write | production
+#   read_only   -> SELECT/GET only; everything else needs two-step confirmation
+#   dev_write   -> still two-step confirmation for every remote write (AGENTS.md section 2)
+#   production  -> no direct writes ever; changes only via reviewed CI/CD
+
+default_environment: sandbox
+
+environments:
+  sandbox:
+    access: read_only
+    platform: snowflake # snowflake | bigquery | databricks | redshift | postgres
+    connection_name: sandbox # name in secrets/connections.toml (no values here)
+    role: "<READ_ONLY_ROLE>"
+    warehouse: "<XS_WAREHOUSE>"
+    databases: ["<DB>"]
+    notes: "Personal exploration. Still read-only by default."
+
+  dev:
+    access: dev_write
+    platform: snowflake
+    connection_name: dev
+    role: "<DEV_ROLE>"
+    warehouse: "<DEV_WAREHOUSE>"
+    databases: ["<DEV_DB>"]
+    deploy_via: "PR to develop -> CI"
+
+  test:
+    access: read_only
+    platform: snowflake
+    connection_name: test
+    deploy_via: "CI only"
+
+  prod:
+    access: production
+    platform: snowflake
+    connection_name: prod_readonly
+    role: "<PROD_READ_ONLY_ROLE>"
+    deploy_via: "PR to main -> approved CI/CD environment"
+
+other_systems:
+  orchestrator: { tool: "<airflow|dagster|adf|...>", url_env: AIRFLOW_BASE_URL, access: read_only }
+  bi: { tool: "<powerbi|tableau|looker|sigma|...>", url_env: BI_API_BASE_URL, access: read_only }
+  ticketing: { tool: "<jira|azure-boards|linear>", url_env: JIRA_BASE_URL, access: read_only }
+  ml_tracking: { tool: "<mlflow|...>", url_env: MLFLOW_TRACKING_URI, access: read_only }

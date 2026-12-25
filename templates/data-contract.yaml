@@ -1,0 +1,36 @@
+# Data contract: one per shared dataset. Store next to the model or in the repo's contracts/ folder.
+apiVersion: v1
+kind: DataContract
+metadata:
+  name: <dataset_name>
+  version: 1.0.0
+  owner_team: <team>
+  domain: <domain>
+  description: <what this dataset represents>
+  classification: internal # public | internal | confidential | restricted
+  contains_pii: false
+location:
+  platform: <snowflake|bigquery|databricks|...>
+  object: <database.schema.table>
+grain: "one row per <entity> per <time unit>"
+primary_key: [<col>]
+schema:
+  - name: <col>
+    type: <string|integer|decimal(18,2)|timestamp_ntz|date|boolean>
+    nullable: false
+    description: <meaning>
+    pii: false
+    constraints: [unique] # unique | accepted_values:[a,b] | min:0 | references:<db.schema.table.col>
+sla:
+  freshness: "loaded by 06:00 UTC daily"
+  max_staleness_hours: 26
+  availability: "99%"
+quality_checks:
+  - "primary key unique and not null"
+  - "row count within ±30% of trailing 7-day median"
+change_policy:
+  breaking_changes: "new major version + 30 days notice to consumers"
+  non_breaking_changes: "additive columns allowed with notice in changelog"
+consumers:
+  - name: <dashboard / model / team>
+    contact_channel: <channel>

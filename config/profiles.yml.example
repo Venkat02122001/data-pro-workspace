@@ -1,0 +1,19 @@
+# dbt profiles template. Copy to secrets/profiles.yml (gitignored) and set DBT_PROFILES_DIR to secrets/.
+# Values come from environment variables (.env) - never hard-code secrets.
+<profile_name>:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      authenticator: externalbrowser
+      role: "{{ env_var('SNOWFLAKE_ROLE') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE') }}"
+      database: "<DEV_DB>"
+      schema: "dbt_<your_initials>"
+      threads: 4
+    # Other adapters - keep the one you use:
+    # bigquery: { type: bigquery, method: oauth, project: "{{ env_var('BIGQUERY_PROJECT') }}", dataset: dbt_<you>, threads: 4 }
+    # databricks: { type: databricks, host: "{{ env_var('DATABRICKS_HOST') }}", http_path: "<warehouse-http-path>", token: "{{ env_var('DATABRICKS_TOKEN') }}", catalog: <cat>, schema: dbt_<you> }
+    # postgres: { type: postgres, host: <host>, user: <user>, password: "{{ env_var('POSTGRES_PASSWORD') }}", port: 5432, dbname: <db>, schema: dbt_<you>, threads: 4 }
